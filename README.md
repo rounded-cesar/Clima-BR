@@ -1,4 +1,4 @@
-# Clima das Cidades Brasileiras (INMET)
+# Clima BR
 
 Site com back em Python (Flask + Pandas + NumPy + Matplotlib/Seaborn) com 3 telas:
 **Rankings** (filtro por estado, capital/nao capital, populacao), **Comparar duas cidades** e **Evolucao por ano**.
