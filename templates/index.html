@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clima das cidades brasileiras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <h1>Clima das cidades</h1>
+    <p id="fonte" class="mudo">Carregando dados…</p>
+  </div>
+  <nav class="abas" role="tablist" aria-label="Seções">
+    <button role="tab" class="aba-btn" data-aba="ranking" aria-selected="true">Ranking</button>
+    <button role="tab" class="aba-btn" data-aba="comparar" aria-selected="false">Comparar</button>
+    <button role="tab" class="aba-btn" data-aba="evolucao" aria-selected="false">Evolução</button>
+  </nav>
+</header>
+<div class="escala" aria-hidden="true"></div>
+
+<main>
+  <!-- RANKING -->
+  <section id="ranking" class="aba" role="tabpanel">
+    <aside class="filtros">
+      <h2>Filtros</h2>
+      <label>O que ordenar
+        <select id="r-metrica"></select>
+        <small id="r-ajuda" class="mudo"></small>
+      </label>
+      <label>Ano
+        <select id="r-ano"></select>
+      </label>
+      <fieldset>
+        <legend>Ordem</legend>
+        <div class="seg" id="r-ordem">
+          <button type="button" data-v="desc" class="on">Maiores primeiro</button>
+          <button type="button" data-v="asc">Menores primeiro</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Tipo de cidade</legend>
+        <div class="seg" id="r-capital">
+          <button type="button" data-v="" class="on">Todas</button>
+          <button type="button" data-v="sim">Capitais</button>
+          <button type="button" data-v="nao">Interior/Litoral</button>
+        </div>
+      </fieldset>
+      <label>Estado
+        <select id="r-estado"></select>
+      </label>
+      <label>População
+        <select id="r-pop">
+          <option value="">Qualquer tamanho</option>
+          <option value="1000000-">Mais de 1 milhão</option>
+          <option value="500000-1000000">500 mil a 1 milhão</option>
+          <option value="100000-500000">100 mil a 500 mil</option>
+          <option value="-100000">Menos de 100 mil</option>
+        </select>
+      </label>
+      <label>Mostrar
+        <select id="r-limite">
+          <option value="10">10 cidades</option>
+          <option value="20" selected>20 cidades</option>
+          <option value="50">50 cidades</option>
+          <option value="500">500 cidades</option>
+        </select>
+      </label>
+      <button type="button" id="r-limpar" class="link">Limpar filtros</button>
+    </aside>
+    <div class="resultado" id="r-res">
+      <div class="cabeca-res"><h2 id="r-titulo"></h2><p id="r-sub" class="mudo"></p></div>
+      <div class="tabela-wrap"><table id="r-tabela" class="rank"></table></div>
+      <p class="dica mudo">Clique nas linhas para selecionar cidades e comparar ou ver a evolução.</p>
+    </div>
+  </section>
+
+  <!-- COMPARAR -->
+  <section id="comparar" class="aba" role="tabpanel" hidden>
+    <aside class="filtros">
+      <h2>Cidades</h2>
+      <div class="campo"><span class="rotulo">Cidade A</span><div id="c-a"></div></div>
+      <button type="button" id="c-troca" class="link">Trocar A e B</button>
+      <div class="campo"><span class="rotulo">Cidade B</span><div id="c-b"></div></div>
+      <label>Período
+        <select id="c-ano"></select>
+      </label>
+    </aside>
+    <div class="resultado" id="c-res">
+      <div class="vazio" id="c-vazio"><h2>Escolha duas cidades</h2><p>Digite o nome nos campos ao lado. As cidades maiores aparecem primeiro.</p></div>
+      <div id="c-conteudo" hidden>
+        <div class="duelo" id="c-duelo"></div>
+        <div class="tabela-wrap"><table id="c-tabela" class="comp"></table></div>
+        <div class="graficos">
+          <div class="grafico"><canvas id="c-temp"></canvas></div>
+          <div class="grafico"><canvas id="c-chuva"></canvas></div>
+        </div>
+        <details id="c-mais">
+          <summary>Mais gráficos (distribuição, chuva × temperatura, mapa de calor)</summary>
+          <div id="c-imgs" class="imgs"></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVOLUÇÃO -->
+  <section id="evolucao" class="aba" role="tabpanel" hidden>
+    <aside class="filtros">
+      <h2>Cidades</h2>
+      <div class="campo"><span class="rotulo">Até 8 cidades</span><div id="e-cidades"></div>
+        <button type="button" id="e-limpar" class="link" hidden>Remover todas</button></div>
+      <div class="atalhos">
+        <span class="rotulo">Atalhos</span>
+        <button type="button" class="chip-btn" data-atalho="pop">5 mais populosas</button>
+        <button type="button" class="chip-btn" data-atalho="quentes">5 mais quentes</button>
+        <button type="button" class="chip-btn" data-atalho="chuvosas">5 mais chuvosas</button>
+      </div>
+      <label>O que acompanhar
+        <select id="e-metrica"></select>
+        <small id="e-ajuda" class="mudo"></small>
+      </label>
+    </aside>
+    <div class="resultado" id="e-res">
+      <div class="vazio" id="e-vazio"><h2>Escolha uma ou mais cidades</h2><p>Ou use um atalho para começar.</p></div>
+      <div id="e-conteudo" hidden>
+        <div class="cabeca-res"><h2 id="e-titulo"></h2><p id="e-sub" class="mudo"></p></div>
+        <div class="grafico alto"><canvas id="e-grafico"></canvas></div>
+        <div class="tabela-wrap"><table id="e-tabela" class="comp"></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="acoes" class="acoes" hidden>
+  <span id="acoes-txt"></span>
+  <button type="button" id="acao-comparar" class="btn">Comparar as 2</button>
+  <button type="button" id="acao-evolucao" class="btn sec">Ver evolução</button>
+  <button type="button" id="acao-limpar" class="link">Limpar seleção</button>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
