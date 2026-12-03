@@ -18,7 +18,7 @@ Site com back em Python (Flask + Pandas + NumPy + Matplotlib/Seaborn) com 3 tela
 - `graficos.py`: linha, barras, boxplot, dispersao e heatmap.
 - `pipeline.py` orquestra; `app.py` expoe a API e as paginas.
 
-## Regras de limpeza (citar nas limitacoes)
+## Regras de limpeza 
 - Dia com menos de 18 leituras horarias validas vira NaN; cidade/ano com menos de 300 dias validos e descartado.
 - Cidade = UF + nome da estacao antes do ' - ' (ex.: `SAO PAULO - MIRANTE` -> Sao Paulo/SP). Uma estacao por cidade (a com mais dias validos).
 - Estacao que nao casa com municipio do IBGE (ex.: `ABROLHOS`) aparece sem populacao/capital e some dos rankings filtrados por populacao.
